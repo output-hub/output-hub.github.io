@@ -252,7 +252,7 @@ button,select,input{font:inherit}
         <th scope="col"><button type="button" data-sort="status">등록·공개</button></th>
         <th scope="col"><button type="button" data-sort="first">최우선 출원인</button></th>
         <th scope="col">주요특징 · 독립항</th>
-        <th scope="col">Google Patents</th>
+        <th scope="col">공보 원문</th>
       </tr></thead>
       <tbody id="pd-rows"></tbody>
     </table>
@@ -787,7 +787,7 @@ button,select,input{font:inherit}
     const tags=node('td'); tags.append(...pills(row.tags));
     const features=node('td',row.shortFeatures);
     const refs=node('td');
-    refs.append(link('Google Patents', row.patent, undefined, false));
+    refs.append(link('공개 공보', row.patent, undefined, false));
     tr.append(tags,node('td',row.status),node('td',row.first),features,refs);
     return tr;
   }
@@ -834,9 +834,9 @@ button,select,input{font:inherit}
     }
     const actions=node('div',undefined,'pd-detail-links');
     actions.append(
-      link('Google Patents 공보', row.patent, 'pd-btn', false),
-      link('Google Patents 청구항', row.claimsUrl, 'pd-btn', false),
-      link('Google Patents 문헌번호 검색', 'https://patents.google.com/?q='+encodeURIComponent(row.id), 'pd-btn', false),
+      link('공개 공보', row.patent, 'pd-btn', false),
+      link('청구항', row.claimsUrl, 'pd-btn', false),
+      link('문헌번호 검색', 'https://patents.google.com/?q='+encodeURIComponent(row.id), 'pd-btn', false),
       link('WIPS 대표도면 원본 · TIFF', row.draw, 'pd-btn')
     );
     if(row.prioritySource && row.prioritySource!==row.patent) actions.append(link('최우선 출원인 출처',row.prioritySource,'pd-btn'));
