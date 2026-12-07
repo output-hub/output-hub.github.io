@@ -200,7 +200,7 @@ button,select,input{font:inherit}
         <div><span class="pd-key" style="--mark:var(--bezel)">베젤 축소/삭제</span><span class="pd-key" style="--mark:var(--tile)">타일드 디스플레이</span><span class="pd-key" style="--mark:var(--micro)">마이크로LED</span></div>
       </div>
       <div id="pd-tech-chart" role="group" aria-label="기술분류 막대그래프. 단위는 건수"></div>
-      <p class="pd-chart-foot">막대 끝 숫자는 <span id="pd-tech-chart-unit">출원 수</span>입니다.</p>
+      <p class="pd-chart-foot">막대 끝 숫자는 출원 수입니다.</p>
     </section>
   </div>
   <div class="pd-tables">
@@ -215,16 +215,14 @@ button,select,input{font:inherit}
       <p class="pd-note">소멸 7건(삼성디스플레이 4건, LG디스플레이 0건, Apple 3건)은 등록·공개 합계에서 제외했습니다.</p>
     </section>
     <section class="pd-panel" aria-labelledby="pd-tech-title">
-      <div class="pd-panel-head">
-        <h2 id="pd-tech-title">기술분류 집계</h2>
-        <label>집계 기준 <select id="pd-tech-mode"><option value="primary">주분류</option><option value="tag">복수 태그</option></select></label>
-      </div>
+      <h2 id="pd-tech-title">기술분류 집계</h2>
       <div class="pd-mini-scroll">
         <table class="pd-analytics pd-matrix" aria-labelledby="pd-tech-title">
           <thead><tr><th scope="col">출원인</th><th scope="col">마이크로LED</th><th scope="col">타일드 디스플레이</th><th scope="col">베젤 축소/삭제</th><th scope="col">전체 출원</th></tr></thead>
           <tbody id="pd-tech"></tbody>
         </table>
       </div>
+      <p class="pd-note">출원번호당 주분류 한 건으로 집계합니다. 여러 기술 태그가 붙으면 <strong>마이크로LED → 타일드 디스플레이 → 베젤 축소/삭제</strong> 순으로 먼저 해당하는 분류에 넣습니다. 예를 들어 세 태그가 모두 붙은 출원은 마이크로LED에 한 건으로 집계합니다.</p>
     </section>
   </div>
 </section>
@@ -437,19 +435,16 @@ button,select,input{font:inherit}
   }
 
   function renderTechnology() {
-    const multiple=byId('pd-tech-mode').value==='tag';
-    const count = (rows,category) => rows.filter(row=>multiple ? row.tags.includes(category) : row.primary===category).length;
-    const filter = category => multiple ? {tag:category} : {primary:category};
-    byId('pd-tech-chart-unit').textContent = multiple ? '태그 합계' : '출원 수';
+    const count = (rows,category) => rows.filter(row=>row.primary===category).length;
     renderBars('pd-tech-chart',rows=>categories.slice().reverse().map(category=>({
-      label:category, color:techColors[category], count:count(rows,category), filter:filter(category)
+      label:category, color:techColors[category], count:count(rows,category), filter:{primary:category}
     })));
     byId('pd-tech').replaceChildren(...[...companies,''].map(company=>{
       const label=company||'합계';
       const tr=companyRow(label);
       const rows=grouped(company);
       for(const category of categories){
-        addCount(tr,count(rows,category),()=>drill({company,...filter(category)}),label+' '+category);
+        addCount(tr,count(rows,category),()=>drill({company,primary:category}),label+' '+category);
       }
       addCount(tr,rows.length,()=>drill({company}),label+' 전체 출원');
       return tr;
@@ -670,7 +665,6 @@ button,select,input{font:inherit}
   form.addEventListener('change',changeFilters);
   form.addEventListener('submit',event=>event.preventDefault());
   form.addEventListener('reset',()=>queueMicrotask(changeFilters));
-  byId('pd-tech-mode').addEventListener('change',renderTechnology);
   byId('pd-size').addEventListener('change',changeFilters);
   byId('pd-prev').addEventListener('click',()=>{page-=1;render();});
   byId('pd-next').addEventListener('click',()=>{page+=1;render();});
